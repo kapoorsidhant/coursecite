@@ -1,7 +1,12 @@
 import os
+
 from anthropic import Anthropic
-from fastapi import FastAPI
+from fastapi import APIRouter
 from pydantic import BaseModel
+
+from app.store import PARAGRAPHS
+
+router = APIRouter()
 
 client = Anthropic()  # reads ANTHROPIC_API_KEY automatically
 MODEL = os.getenv("COURSECITE_MODEL", "claude-haiku-5-5")
@@ -16,20 +21,6 @@ Reply with JSON only, in exactly this shape:
 {"answered": true, "answer": "...", "cited_paragraphs": [1, 2]}"""
 
 
-def format_document() -> str:
-    lines = [f"[{number}] {text}" for number, text in PARAGRAPHS.items()]
-    return "<document>\n" + "\n".join(lines) + "\n</document>"
-
-app = FastAPI()
-
-# A tiny sample "document" split into numbered paragraphs.
-PARAGRAPHS = {
-    1: "Fixed costs do not change with the number of units produced, for example rent.",
-    2: "Variable costs rise as production rises, for example raw materials.",
-    3: "Total cost is fixed costs plus variable costs.",
-}
-
-
 class AskRequest(BaseModel):
     question: str
 
@@ -40,8 +31,16 @@ class AskResponse(BaseModel):
     cited_paragraphs: list[int]
 
 
-@app.post("/ask")
+def format_document() -> str:
+    lines = [f"[{number}] {text}" for number, text in PARAGRAPHS.items()]
+    return "<document>\n" + "\n".join(lines) + "\n</document>"
+
+
+@router.post("/ask")
 def ask(request: AskRequest) -> AskResponse:
+    if not PARAGRAPHS:
+        return AskResponse(answered=False, answer="No document has been uploaded yet.", cited_paragraphs=[])
+
     message = client.messages.create(
         model=MODEL,
         max_tokens=500,
