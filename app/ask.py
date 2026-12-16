@@ -3,6 +3,9 @@ import os
 from anthropic import Anthropic
 from fastapi import APIRouter
 from pydantic import BaseModel
+import anthropic
+from fastapi import HTTPException
+from pydantic import ValidationError
 
 from app.store import PARAGRAPHS
 
@@ -41,16 +44,22 @@ def ask(request: AskRequest) -> AskResponse:
     if not PARAGRAPHS:
         return AskResponse(answered=False, answer="No document has been uploaded yet.", cited_paragraphs=[])
 
-    message = client.messages.create(
-        model=MODEL,
-        max_tokens=500,
-        system=SYSTEM_PROMPT,
-        messages=[{"role": "user", "content": f"{format_document()}\n\nQuestion: {request.question}"}],
-    )
+    try:
+        message = client.messages.create(
+            model=MODEL,
+            max_tokens=500,
+            system=SYSTEM_PROMPT,
+            messages=[{"role": "user", "content": f"{format_document()}\n\nQuestion: {request.question}"}],
+        )
+    except anthropic.APIError:
+        raise HTTPException(status_code=503, detail="The AI service is unavailable. Please try again shortly.")
 
     raw = message.content[0].text.strip()
     raw = raw.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
-    result = AskResponse.model_validate_json(raw)
+    try:
+        result = AskResponse.model_validate_json(raw)
+    except ValidationError:
+        raise HTTPException(status_code=502, detail="The AI service returned an unexpected response. Please try again.")
 
     # Guardrail: keep only citations to paragraphs that really exist.
     result.cited_paragraphs = [n for n in result.cited_paragraphs if n in PARAGRAPHS]
