@@ -40,13 +40,17 @@ def extract_text(filename: str, data: bytes) -> str:
     return text
 
 
+MAX_WORDS = 200
+
+
 def split_paragraphs(text: str) -> dict[int, str]:
     text = text.replace("\r\n", "\n")
-    blocks = [b.strip() for b in text.split("\n\n") if b.strip()]
+    blocks = [" ".join(b.split()) for b in text.split("\n\n") if b.strip()]
 
-    # PDFs often lose blank lines between paragraphs, leaving one big block.
-    # In that case, fall back to splitting on single line breaks.
-    if len(blocks) == 1:
-        blocks = [line.strip() for line in text.split("\n") if line.strip()]
+    chunks: list[str] = []
+    for block in blocks:
+        words = block.split()
+        for start in range(0, len(words), MAX_WORDS):
+            chunks.append(" ".join(words[start:start + MAX_WORDS]))
 
-    return {number: " ".join(block.split()) for number, block in enumerate(blocks, start=1)}
+    return {number: chunk for number, chunk in enumerate(chunks, start=1)}
