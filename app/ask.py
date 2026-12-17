@@ -42,8 +42,7 @@ def format_document() -> str:
 @router.post("/ask")
 def ask(request: AskRequest) -> AskResponse:
     if not PARAGRAPHS:
-        return AskResponse(answered=False, answer="No document has been uploaded yet.", cited_paragraphs=[])
-
+        raise HTTPException(status_code=409, detail="No document has been uploaded yet. Ask a member of staff to upload one.")
     try:
         message = client.messages.create(
             model=MODEL,
@@ -54,7 +53,10 @@ def ask(request: AskRequest) -> AskResponse:
     except anthropic.APIError:
         raise HTTPException(status_code=503, detail="The AI service is unavailable. Please try again shortly.")
 
-    raw = message.content[0].text.strip()
+        # The reply is a list of blocks (e.g. thinking, then text). Use the text block.
+    raw = next((block.text for block in message.content if block.type == "text"), "").strip()
+    if not raw:
+        raise HTTPException(status_code=502, detail="The AI service returned an empty response. Please try again.")
     raw = raw.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
     try:
         result = AskResponse.model_validate_json(raw)
