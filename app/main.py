@@ -1,4 +1,6 @@
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 
 from app import ask, upload
 
@@ -6,3 +8,11 @@ app = FastAPI(title="CourseCite")
 
 app.include_router(upload.router)
 app.include_router(ask.router)
+
+# Files in the static folder are served at /static/...
+app.mount("/static", StaticFiles(directory="static"), name="static")
+
+
+@app.get("/", include_in_schema=False)
+def ask_page():
+    return FileResponse("static/ask.html")
