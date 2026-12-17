@@ -23,3 +23,12 @@ async def upload(file: UploadFile) -> UploadResponse:
     PARAGRAPHS.clear()
     PARAGRAPHS.update(split_paragraphs(text))
     return UploadResponse(paragraph_count=len(PARAGRAPHS), paragraphs=PARAGRAPHS)
+
+class DocumentResponse(BaseModel):
+    paragraph_count: int
+    paragraphs: dict[int, str]
+
+
+@router.get("/document")
+def get_document() -> DocumentResponse:
+    return DocumentResponse(paragraph_count=len(PARAGRAPHS), paragraphs=PARAGRAPHS)

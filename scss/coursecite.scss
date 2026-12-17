@@ -1,0 +1,4 @@
+@use "pkg:govuk-frontend" as * with (
+  $govuk-font-family: (arial, sans-serif),
+  $govuk-functional-colours: (brand: #005a5b)
+);

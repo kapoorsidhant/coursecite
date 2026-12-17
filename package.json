@@ -1,0 +1,6 @@
+{
+  "devDependencies": {
+    "govuk-frontend": "^6.6.0",
+    "sass": "^2.0.0"
+  }
+}
