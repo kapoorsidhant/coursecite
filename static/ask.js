@@ -40,8 +40,8 @@ function showQuestionError(show) {
 }
 
 // Put the answer and its sources on the page.
-function showAnswer(data) {
-  result.replaceChildren(); // clear any previous answer
+function showAnswer(data, question) {
+   result.replaceChildren(); // clear any previous answer
 
   const heading = element("h2", "govuk-heading-m", data.answered ? "Answer" : "Not covered by the course material");
   heading.tabIndex = -1; // lets us move keyboard focus to it
@@ -57,7 +57,37 @@ function showAnswer(data) {
       );
       result.append(source);
     }
+  } 
+  
+  // "Was this answer helpful?" with Yes / No buttons.
+  const feedbackBox = element("div", "govuk-!-margin-top-6");
+  feedbackBox.append(element("p", "govuk-body", "Was this answer helpful?"));
+  const group = element("div", "govuk-button-group");
+
+  for (const [label, helpful] of [["Yes", true], ["No", false]]) {
+    const button = element("button", "govuk-button govuk-button--secondary", label);
+    button.type = "button";
+    // Extra words only screen readers hear, so "Yes" isn't ambiguous out of context.
+    button.append(element("span", "govuk-visually-hidden",
+      helpful ? ", this answer was helpful" : ", this answer was not helpful"));
+
+    button.addEventListener("click", async () => {
+      try {
+        await fetch("/feedback", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question: question, answer: data.answer, helpful: helpful }),
+        });
+        feedbackBox.replaceChildren(element("p", "govuk-body", "Thank you for your feedback."));
+      } catch {
+        feedbackBox.replaceChildren(element("p", "govuk-error-message", "Your feedback could not be saved."));
+      }
+    });
+    group.append(button);
   }
+
+  feedbackBox.append(group);
+  result.append(feedbackBox);
 
   heading.focus(); // keyboard and screen-reader users land on the answer
 }
@@ -108,7 +138,7 @@ form.addEventListener("submit", async (event) => {
     });
     const data = await response.json();
     if (response.ok) {
-      showAnswer(data);
+            showAnswer(data, question);
     } else {
       showProblem(data.detail || "Something went wrong. Please try again.");
     }
