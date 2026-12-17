@@ -18,6 +18,7 @@ async function loadDocument() {
   documentStatus.textContent = data.paragraph_count > 0
     ? `A document with ${data.paragraph_count} paragraphs is loaded.`
     : "No document has been uploaded yet.";
+    showSuggestions(data.suggested_questions || []);
 }
 
 // ---------- NEW FROM HERE ----------
@@ -65,7 +66,25 @@ function showAnswer(data) {
 function showProblem(message) {
   result.replaceChildren(element("p", "govuk-error-message", message));
 }
+// Show suggested questions as buttons. Clicking one asks it.
+function showSuggestions(questions) {
+  const box = document.getElementById("suggestions");
+  box.replaceChildren();
+  if (questions.length === 0) return;
 
+  box.append(element("h2", "govuk-heading-s", "Try asking"));
+  const group = element("div", "govuk-button-group");
+  for (const question of questions) {
+    const button = element("button", "govuk-button govuk-button--secondary", question);
+    button.type = "button";
+    button.addEventListener("click", () => {
+      questionBox.value = question; // put the question in the box
+      form.requestSubmit();         // then submit the form, as if Ask was clicked
+    });
+    group.append(button);
+  }
+  box.append(group);
+}
 // Runs when the Ask button is clicked (or Enter is pressed in the form).
 form.addEventListener("submit", async (event) => {
   event.preventDefault(); // stop the browser reloading the page
@@ -103,3 +122,4 @@ form.addEventListener("submit", async (event) => {
 // ---------- END OF NEW PART ----------
 
 loadDocument();
+//showSuggestions(data.suggested_questions || []);
