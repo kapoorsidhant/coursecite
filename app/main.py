@@ -16,3 +16,6 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 @app.get("/", include_in_schema=False)
 def ask_page():
     return FileResponse("static/ask.html")
+@app.get("/staff", include_in_schema=False)
+def upload_page():
+    return FileResponse("static/upload.html")
