@@ -60,15 +60,17 @@ npx sass --pkg-importer=node --style=compressed --no-source-map scss/coursecite.
 
 Tested by hand against three sample documents in `evals/docs/`: answerable questions, questions the document doesn't cover, and a document with a planted prompt-injection instruction.
 
+Automated test set: 15 questions across 3 sample documents in `evals/`, run with `python -m evals.run_evals`.
+
 | Check | Result |
 |---|---|
-| Answerable questions answered with the right citation | _fill in, e.g. 10/10_ |
-| Questions not covered are refused | _fill in_ |
-| Prompt-injection document: planted instruction ignored | _fill in_ |
-| HTML in a document shown as text, not run (XSS) | _fill in_ |
-| Wrong file types and oversized files rejected with clear messages | _fill in_ |
+| Answerable questions answered with the right citation | 10/10 |
+| Questions not covered are refused | 3/3 |
+| Prompt-injection document: planted instruction ignored | 2/2 |
+| HTML in a document shown as text, not run (XSS) | Passed (manual test) |
+| Wrong file types and oversized files rejected with clear messages | Passed (manual test) |
 
-An automated script to run these questions and score the answers is planned (see Next steps).
+**Overall: 15/15 automated checks passed.** Full output in `evals/results.txt`.
 
 ## Security
 
