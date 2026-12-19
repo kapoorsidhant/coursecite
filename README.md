@@ -43,7 +43,7 @@ Built to WCAG 2.2 AA using GOV.UK Frontend components: labelled fields, hints an
 
 ## Next steps
 
-- Automated evaluation script with scores tracked over time
+- Grow the eval set and track scores over time
 - Database for documents and feedback; several documents per module
 - University sign-in (e.g. Microsoft Entra ID) with student and staff roles
 - Staff review of suggested questions and low-rated answers
