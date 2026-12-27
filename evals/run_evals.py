@@ -1,4 +1,5 @@
 import json
+import sys
 from pathlib import Path
 
 from fastapi import HTTPException
@@ -44,3 +45,5 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+    if passed_count < len(CASES):
+        sys.exit(1)  # tells GitHub Actions the check failed
