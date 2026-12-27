@@ -1,4 +1,5 @@
 import json
+import sys
 from pathlib import Path
 
 from fastapi import HTTPException
@@ -40,7 +41,9 @@ def main() -> None:
         print(f"{'PASS' if passed else 'FAIL'}  [{case['doc']}] {case['question']}  ({detail})")
 
     print(f"\n{passed_count}/{len(CASES)} passed ({passed_count / len(CASES):.0%})")
-
+    if passed_count < len(CASES):
+        sys.exit(1)  # tells GitHub Actions the check failed
 
 if __name__ == "__main__":
     main()
+    
