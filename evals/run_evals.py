@@ -41,9 +41,9 @@ def main() -> None:
         print(f"{'PASS' if passed else 'FAIL'}  [{case['doc']}] {case['question']}  ({detail})")
 
     print(f"\n{passed_count}/{len(CASES)} passed ({passed_count / len(CASES):.0%})")
-
-
-if __name__ == "__main__":
-    passed_count = main()
     if passed_count < len(CASES):
         sys.exit(1)  # tells GitHub Actions the check failed
+
+if __name__ == "__main__":
+    main()
+    
