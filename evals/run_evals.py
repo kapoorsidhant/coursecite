@@ -44,6 +44,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    passed_count = main()
     if passed_count < len(CASES):
         sys.exit(1)  # tells GitHub Actions the check failed
